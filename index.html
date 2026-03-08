@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サイコロ野球ゲーム</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="setup-screen" class="screen active">
+        <div class="header">
+            <h1>🎲 サイコロ野球 ⚾️</h1>
+            <p>両チームの選手名と打力(1〜3)、守備位置を入力してください</p>
+            <p>※DH制。投手は別枠で登録します。</p>
+        </div>
+
+        <div class="game-mode-selection glass-panel" style="text-align:center; margin-bottom: 20px; padding: 15px;">
+            <h3 style="margin-top:0;">プレイモード設定</h3>
+            <label style="margin-right: 15px; font-size: 1.1em;">
+                <input type="radio" name="playMode" value="2" checked onchange="toggleTeamSelect()"> 2人で対戦
+            </label>
+            <label style="font-size: 1.1em;">
+                <input type="radio" name="playMode" value="1" onchange="toggleTeamSelect()"> 1人で遊ぶ
+            </label>
+
+            <div id="player-team-selection"
+                style="display:none; margin-top:15px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px;">
+                <span>あなたが使うチーム：</span>
+                <label style="margin-right: 15px;">
+                    <input type="radio" name="playerTeam" value="A" checked> 先攻 (左)
+                </label>
+                <label>
+                    <input type="radio" name="playerTeam" value="B"> 後攻 (右)
+                </label>
+            </div>
+        </div>
+
+        <script>
+            function toggleTeamSelect() {
+                const mode = document.querySelector('input[name="playMode"]:checked').value;
+                document.getElementById('player-team-selection').style.display = (mode === '1') ? 'block' : 'none';
+            }
+        </script>
+
+        <div class="setup-container">
+            <div class="team-setup team-a-box">
+                <h2>先攻チーム (左)</h2>
+                <input type="text" id="teamA-name" placeholder="チーム名" value="Aチーム" class="team-input">
+                <button id="sample-a-btn" class="secondary-btn">サンプルデータを入力</button>
+                <div class="player-inputs-container" id="teamA-inputs"></div>
+            </div>
+            <div class="team-setup team-b-box">
+                <h2>後攻チーム (右)</h2>
+                <input type="text" id="teamB-name" placeholder="チーム名" value="Bチーム" class="team-input">
+                <button id="sample-b-btn" class="secondary-btn">サンプルデータを入力</button>
+                <div class="player-inputs-container" id="teamB-inputs"></div>
+            </div>
+        </div>
+        <button id="start-btn" class="primary-btn play-btn">プレイボール！</button>
+        <div id="setup-error" class="error-msg"></div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div class="game-layout">
+            <!-- 左パネル: Aチーム -->
+            <div class="side-panel left-panel">
+                <h2 id="display-teamA-name" class="team-title">Aチーム</h2>
+                <ul id="teamA-list" class="player-list"></ul>
+                <div class="pitcher-display">
+                    <span class="p-pos">投</span>
+                    <span id="teamA-pitcher-name" class="p-name">---</span>
+                </div>
+                <button class="secondary-btn sub-btn" onclick="openSubModal('A')">選手交代</button>
+            </div>
+
+            <!-- 中央パネル: 試合画面 -->
+            <div class="center-panel">
+                <!-- スコアボード -->
+                <div class="scoreboard-container glass-panel">
+                    <table class="scoreboard" id="scoreboard">
+                        <thead>
+                            <tr>
+                                <th>チーム</th>
+                                <th>1</th>
+                                <th>2</th>
+                                <th>3</th>
+                                <th>4</th>
+                                <th>5</th>
+                                <th>6</th>
+                                <th>7</th>
+                                <th>8</th>
+                                <th>9</th>
+                                <th>計</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="score-row-A">
+                                <td class="team-name-cell">Aチーム</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="total">0</td>
+                            </tr>
+                            <tr id="score-row-B">
+                                <td class="team-name-cell">Bチーム</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="total">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="game-status">
+                        <div id="inning-display" class="inning">1回表</div>
+                        <div class="out-indicators" id="out-indicators">
+                            <span class="out-dot"></span>
+                            <span class="out-dot"></span>
+                            <span class="out-dot"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- グラウンド表現・出塁状況 -->
+                <div class="field-container">
+                    <div class="diamond">
+                        <div class="base second-base" id="base-2"></div>
+                        <div class="base third-base" id="base-3"></div>
+                        <div class="base first-base" id="base-1"></div>
+                        <div class="base home-plate" id="base-0"></div>
+                    </div>
+                </div>
+
+                <!-- アクションエリア（サイコロ・結果） -->
+                <div class="action-area">
+                    <div class="current-batter-info glass-panel">
+                        <div class="batter-label">現在の打者</div>
+                        <div class="batter-details">
+                            <span id="current-batter-name">---</span>
+                            <span id="current-batter-power" class="power-badge">打力:-</span>
+                        </div>
+                    </div>
+
+                    <div class="dice-section">
+                        <div class="dice-container" id="dice-container">
+                            <div class="die" id="die1">1</div>
+                            <div class="die" id="die2">1</div>
+                        </div>
+                        <button id="roll-btn" class="primary-btn roll-btn">サイコロを振る</button>
+                    </div>
+
+                    <div id="action-result" class="result-display">さあ、プレイボール！</div>
+                </div>
+
+                <!-- 運命表（アクション表） -->
+                <div class="fate-table-container glass-panel">
+                    <div class="fate-header">
+                        <h3>🎲 運命表 (アクション表)</h3>
+                        <p class="fate-subtitle">※現在の打者の打力からシャッフルされた表</p>
+                    </div>
+                    <table class="fate-table" id="fate-table">
+                        <!-- JSで動的に生成 -->
+                    </table>
+                </div>
+            </div>
+
+            <!-- 右パネル: Bチーム -->
+            <div class="side-panel right-panel">
+                <h2 id="display-teamB-name" class="team-title">Bチーム</h2>
+                <ul id="teamB-list" class="player-list"></ul>
+                <div class="pitcher-display">
+                    <span class="p-pos">投</span>
+                    <span id="teamB-pitcher-name" class="p-name">---</span>
+                </div>
+                <button class="secondary-btn sub-btn" onclick="openSubModal('B')">選手交代</button>
+            </div>
+        </div>
+
+        <!-- 交代モーダル -->
+        <div id="sub-modal" class="modal">
+            <div class="modal-content glass-panel" style="max-width: 600px; width: 90%;">
+                <h2 id="sub-modal-title">選手交代</h2>
+                <p>交代させたいポジションと、新しい選手を選んでください。</p>
+                <div class="sub-form-group">
+                    <label>交代対象 (現在の出場選手):</label>
+                    <select id="sub-target-select" class="player-power-select"
+                        style="width:100%; margin-bottom:15px;"></select>
+                </div>
+                <div class="sub-form-group">
+                    <label>新しい選手 (控え):</label>
+                    <select id="sub-bench-select" class="player-power-select"
+                        style="width:100%; margin-bottom:15px;"></select>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top:20px;">
+                    <button class="secondary-btn" onclick="closeSubModal()">キャンセル</button>
+                    <button class="primary-btn" onclick="executeSub()">交代する</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 試合終了モーダル -->
+        <div id="game-over-modal" class="modal">
+            <div class="modal-content glass-panel">
+                <h2>ゲームセット！</h2>
+                <h1 id="winner-text" class="winner-text">引き分け！</h1>
+                <div class="final-score" id="final-score-text">0 - 0</div>
+                <button id="restart-btn" class="primary-btn play-btn">もう一度遊ぶ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

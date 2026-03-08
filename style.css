@@ -1,0 +1,793 @@
+:root {
+    --primary-color: #2e7d32;
+    --primary-hover: #1b5e20;
+    --secondary-color: #fbc02d;
+    --bg-color: #121212;
+    --panel-bg: rgba(30, 30, 30, 0.7);
+    --text-color: #ffffff;
+    --text-muted: #aaaaaa;
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --red-out: #f44336;
+    --blue-hit: #2196f3;
+    --active-base: #fbc02d;
+    --inactive-base: rgba(255, 255, 255, 0.3);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    color: var(--text-color);
+    background: radial-gradient(circle at center, #1e3c20 0%, #0a140b 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.screen {
+    display: none;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.screen.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* ボタン共通 */
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+.primary-btn {
+    background: var(--primary-color);
+    color: white;
+    padding: 12px 24px;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.primary-btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+.primary-btn:active {
+    transform: translateY(0);
+}
+
+.secondary-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-color);
+    border: 1px solid var(--glass-border);
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+}
+
+.secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* 初期設定画面 */
+#setup-screen {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.header p {
+    color: var(--text-muted);
+    margin-bottom: 30px;
+}
+
+.setup-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+@media (max-width: 768px) {
+    .setup-container {
+        flex-direction: column;
+    }
+}
+
+.team-setup {
+    flex: 1;
+    background: var(--panel-bg);
+    backdrop-filter: blur(5px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.team-a-box {
+    border-top: 4px solid #f44336;
+}
+
+.team-b-box {
+    border-top: 4px solid #2196f3;
+}
+
+.team-input {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.2rem;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    color: white;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.player-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: center;
+}
+
+.player-order {
+    width: 20px;
+    text-align: right;
+    color: var(--text-muted);
+}
+
+.player-name-input {
+    flex: 2;
+    padding: 8px;
+    font-size: 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    color: white;
+}
+
+.player-power-select {
+    flex: 1;
+    padding: 8px;
+    font-size: 1rem;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    color: var(--secondary-color);
+    cursor: pointer;
+}
+
+.player-power-select option {
+    background: #222;
+    color: white;
+}
+
+.player-inputs-container {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 5px;
+    margin-bottom: 10px;
+}
+
+/* スクロールバー装飾 */
+.player-inputs-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.player-inputs-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+.play-btn {
+    font-size: 1.5rem;
+    padding: 15px 40px;
+    border-radius: 30px;
+}
+
+.error-msg {
+    color: #ff5252;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+/* 試合画面レイアウト */
+.game-layout {
+    display: flex;
+    gap: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    height: 95vh;
+}
+
+@media (max-width: 1024px) {
+    .game-layout {
+        flex-direction: column;
+        height: auto;
+    }
+}
+
+/* 左右パネル (選手リスト) */
+.side-panel {
+    flex: 0 0 250px;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 1024px) {
+    .side-panel {
+        flex: none;
+        order: 2;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .player-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .player-list li {
+        width: 140px;
+    }
+}
+
+.team-title {
+    text-align: center;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.left-panel .team-title {
+    border-bottom: 3px solid #f44336;
+}
+
+.right-panel .team-title {
+    border-bottom: 3px solid #2196f3;
+}
+
+.player-list {
+    list-style: none;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.player-list li {
+    display: flex;
+    justify-content: flex-start;
+    padding: 8px 10px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    align-items: center;
+}
+
+.player-list li.current-batter {
+    background: rgba(76, 175, 80, 0.4);
+    border-color: #4CAF50;
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+}
+
+.p-pos {
+    width: 35px;
+    text-align: center;
+    color: #4fc3f7;
+    font-size: 0.9em;
+    margin-right: 5px;
+}
+
+.p-name {
+    flex-grow: 1;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.p-power {
+    color: #ffd54f;
+    font-weight: bold;
+    min-width: 45px;
+    text-align: right;
+}
+
+.pitcher-display {
+    margin-top: 20px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sub-btn {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Modal form group */
+.sub-form-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.sub-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #ccc;
+    font-size: 0.9em;
+}
+
+/* 中央パネル */
+.center-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* スコアボード */
+.scoreboard-container {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.scoreboard {
+    border-collapse: collapse;
+    width: 70%;
+    text-align: center;
+}
+
+.scoreboard th,
+.scoreboard td {
+    border: 1px solid var(--glass-border);
+    padding: 8px;
+}
+
+.scoreboard th {
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--text-muted);
+}
+
+.scoreboard td.total {
+    font-weight: bold;
+    color: var(--secondary-color);
+    font-size: 1.2rem;
+}
+
+.team-name-cell {
+    font-weight: bold;
+    text-align: left;
+    padding-left: 10px !important;
+}
+
+.game-status {
+    width: 25%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.inning {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--secondary-color);
+    margin-bottom: 5px;
+}
+
+.out-indicators {
+    display: flex;
+    gap: 10px;
+}
+
+.out-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--inactive-base);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.out-dot.active {
+    background: var(--red-out);
+    box-shadow: 0 0 8px var(--red-out);
+}
+
+/* グラウンド */
+.field-container {
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.diamond {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    transform: rotate(45deg);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.base {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: var(--inactive-base);
+    transition: background 0.3s, box-shadow 0.3s;
+}
+
+.base.occupied {
+    background: var(--active-base);
+    box-shadow: 0 0 10px var(--active-base);
+}
+
+.home-plate {
+    bottom: -10px;
+    right: -10px;
+    border-radius: 50%;
+}
+
+.first-base {
+    top: -10px;
+    right: -10px;
+}
+
+.second-base {
+    top: -10px;
+    left: -10px;
+}
+
+.third-base {
+    bottom: -10px;
+    left: -10px;
+}
+
+/* サイコロとアクション部 */
+.action-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.current-batter-info {
+    padding: 10px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.batter-label {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.batter-details {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+#current-batter-name {
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.power-badge {
+    background: #333;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.dice-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.dice-container {
+    display: flex;
+    gap: 20px;
+}
+
+.die {
+    width: 80px;
+    height: 80px;
+    background: #fff;
+    color: #111;
+    font-size: 3rem;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2), 0 5px 15px rgba(0, 0, 0, 0.5);
+    border: 1px solid #ddd;
+    transition: transform 0.1s;
+}
+
+.die.rolling {
+    animation: shake 0.3s linear infinite;
+}
+
+@keyframes shake {
+    0% {
+        transform: translate(1px, 1px) rotate(0deg);
+    }
+
+    25% {
+        transform: translate(-1px, -2px) rotate(-5deg);
+    }
+
+    50% {
+        transform: translate(-3px, 0px) rotate(5deg);
+    }
+
+    75% {
+        transform: translate(3px, 2px) rotate(0deg);
+    }
+
+    100% {
+        transform: translate(1px, -1px) rotate(0deg);
+    }
+}
+
+.result-display {
+    font-size: 2rem;
+    font-weight: bold;
+    min-height: 48px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    color: var(--secondary-color);
+}
+
+/* アニメーション用クラス（結果に応じて色を変える等） */
+.result-hit {
+    color: #4caf50;
+    animation: popIn 0.5s;
+}
+
+.result-hr {
+    color: #ffeb3b;
+    text-shadow: 0 0 10px #ff9800;
+    animation: hrPopIn 1s;
+    font-size: 2.5rem;
+}
+
+.result-out {
+    color: #f44336;
+    animation: popIn 0.5s;
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes hrPopIn {
+    0% {
+        transform: scale(0.5) translateY(50px);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.5) translateY(-20px);
+    }
+
+    100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+/* 画面フラッシュエフェクト（JS側からbodyに付与） */
+.flash-hit {
+    animation: flashHitAnim 0.2s ease-out;
+}
+
+@keyframes flashHitAnim {
+    0% {
+        background: radial-gradient(circle at center, #81c784 0%, #1e3c20 100%);
+    }
+
+    100% {
+        background: radial-gradient(circle at center, #1e3c20 0%, #0a140b 100%);
+    }
+}
+
+.flash-hr {
+    animation: flashHrAnim 0.5s ease-out;
+}
+
+@keyframes flashHrAnim {
+    0% {
+        background: radial-gradient(circle at center, #fff59d 0%, #fbc02d 100%);
+    }
+
+    50% {
+        background: radial-gradient(circle at center, #ff9800 0%, #e65100 100%);
+    }
+
+    100% {
+        background: radial-gradient(circle at center, #1e3c20 0%, #0a140b 100%);
+    }
+}
+
+/* 運命表 */
+.fate-table-container {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.fate-header {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.fate-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.fate-table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 400px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.fate-table th,
+.fate-table td {
+    border: 1px solid var(--glass-border);
+    width: 14.28%;
+    /* 1/7 */
+    text-align: center;
+    padding: 8px 4px;
+    font-size: 0.85rem;
+}
+
+.fate-table th {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.fate-table td {
+    font-weight: bold;
+    transition: background 0.3s, transform 0.2s;
+}
+
+.fate-val-out {
+    color: #ff8a80;
+}
+
+.fate-val-hit {
+    color: #b9f6ca;
+}
+
+.fate-val-2b {
+    color: #8c9eff;
+}
+
+.fate-val-3b {
+    color: #b388ff;
+}
+
+.fate-val-hr {
+    color: #ffff8d;
+    background: rgba(255, 214, 0, 0.2);
+}
+
+.fate-val-walk {
+    color: #84ffff;
+}
+
+.fate-table td.highlight {
+    background: rgba(251, 192, 45, 0.4);
+    transform: scale(1.1);
+    box-shadow: 0 0 10px var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+/* モーダル */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.active {
+    display: flex;
+    animation: fadeIn 0.5s;
+}
+
+.modal-content {
+    background: var(--bg-color);
+    padding: 40px;
+    text-align: center;
+    border-radius: 16px;
+    min-width: 300px;
+}
+
+.winner-text {
+    margin: 20px 0;
+    color: var(--secondary-color);
+    font-size: 2.5rem;
+}
+
+.final-score {
+    font-size: 2rem;
+    margin-bottom: 30px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
